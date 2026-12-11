@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "จัดคิวแบดมินตัน",
-  description: "แอปจัดคิวแบดมินตันสำหรับวันแข่งจริง",
+  description: "แอปจัดคิวแบดมินตัน",
 };
 
 export const viewport: Viewport = {
