@@ -1,33 +1,56 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f7f8fa;
-  --card: #ffffff;
-  --raised: #f1f3f6;
-  --line: rgba(17, 24, 39, 0.09);
-  --text: #16181d;
-  --text-2: #4b5563;
-  --muted: #6b7280;
-  --accent: #1a7a43;
+  color-scheme: light;
+  --bg: #f6f3fc;
+  --card: #fffefe;
+  --raised: #f0ecf8;
+  --line: rgba(68, 53, 102, 0.13);
+  --text: #29243a;
+  --text-2: #514b66;
+  --muted: #756e86;
+  --accent: #7557b8;
   --accent-text: #ffffff;
-  --accent-soft: rgba(26, 122, 67, 0.08);
-  --danger: #dc2626;
+  --accent-soft: #eee8fb;
+  --danger: #b64d68;
+  --team-top: #0e7490;
+  --team-bottom: #be123c;
+  --court-frame: #123b2b;
+  --court-base: #21864b;
+  --court-highlight: #269653;
+  --court-lines: rgba(255, 255, 255, 0.94);
+  --court-net-top: rgba(255, 255, 255, 0.95);
+  --court-net-bottom: rgba(12, 39, 27, 0.75);
+  --court-net-a: #174a32;
+  --court-net-b: #1d5b3b;
+  --court-inset: rgba(255, 255, 255, 0.22);
+  --court-shadow: rgba(10, 28, 20, 0.24);
+  --court-slot: rgba(11, 39, 27, 0.88);
+  --court-slot-border: rgba(255, 255, 255, 0.42);
+  --court-slot-text: #ffffff;
+  --court-slot-shadow: rgba(8, 29, 19, 0.25);
+  --court-empty-border: rgba(255, 255, 255, 0.75);
+  --court-empty-bg: rgba(9, 55, 33, 0.28);
+  --court-empty-text: rgba(255, 255, 255, 0.92);
+  --court-selected-border: #ffffff;
+  --court-selected-ring: #facc15;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0e0f12;
-    --card: #16181d;
-    --raised: #1e2128;
-    --line: rgba(255, 255, 255, 0.09);
-    --text: #f3f4f6;
-    --text-2: #a1a8b5;
-    --muted: #7d8592;
-    --accent: #7dd8a5;
-    --accent-text: #0e2418;
-    --accent-soft: rgba(125, 216, 165, 0.12);
-    --danger: #e5484d;
+    color-scheme: dark;
+    --bg: #1a1722;
+    --card: #24202e;
+    --raised: #302b3b;
+    --line: rgba(230, 222, 255, 0.12);
+    --text: #f3eff9;
+    --text-2: #d0c8de;
+    --muted: #aaa1bb;
+    --accent: #c4b0f6;
+    --accent-text: #271d3a;
+    --accent-soft: rgba(196, 176, 246, 0.16);
+    --danger: #f2a0b4;
   }
 }
 
@@ -151,9 +174,9 @@ button {
 }
 
 .btn-primary {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -371,11 +394,11 @@ button {
 }
 
 .bc-top {
-  color: #0e7490;
+  color: var(--team-top);
 }
 
 .bc-bottom {
-  color: #be123c;
+  color: var(--team-bottom);
 }
 
 .bc {
@@ -385,15 +408,15 @@ button {
   aspect-ratio: 610 / 1340;
   overflow: hidden;
   padding: 12px;
-  border: 5px solid #123b2b;
+  border: 5px solid var(--court-frame);
   border-radius: 10px;
   display: grid;
   grid-template-rows: 1fr 14px 1fr;
-  background-color: #21864b;
+  background-color: var(--court-base);
   background-image:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 38px),
-    linear-gradient(90deg, #21864b, #269653 48%, #21864b);
-  box-shadow: 0 8px 18px rgba(10, 28, 20, 0.24), inset 0 0 0 2px rgba(255, 255, 255, 0.22);
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.12) 0 1px, transparent 1px 38px),
+    linear-gradient(90deg, var(--court-base), var(--court-highlight) 48%, var(--court-base));
+  box-shadow: 0 8px 18px var(--court-shadow), inset 0 0 0 2px var(--court-inset);
 }
 
 .bc-half {
@@ -409,9 +432,9 @@ button {
   position: relative;
   z-index: 4;
   margin: 0 -12px;
-  border-top: 2px solid rgba(255, 255, 255, 0.95);
-  border-bottom: 2px solid rgba(12, 39, 27, 0.75);
-  background: repeating-linear-gradient(90deg, #174a32 0 5px, #1d5b3b 5px 8px);
+  border-top: 2px solid var(--court-net-top);
+  border-bottom: 2px solid var(--court-net-bottom);
+  background: repeating-linear-gradient(90deg, var(--court-net-a) 0 5px, var(--court-net-b) 5px 8px);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.24);
 }
 
@@ -422,7 +445,7 @@ button {
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: rgba(255, 255, 255, 0.94);
+  stroke: var(--court-lines);
   stroke-width: 2.4;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
@@ -438,22 +461,22 @@ button {
   min-height: 48px;
   margin: 12px 8px;
   padding: 8px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.42);
+  border: 1px solid var(--court-slot-border);
   border-radius: 8px;
-  background: rgba(11, 39, 27, 0.88);
-  color: #fff;
+  background: var(--court-slot);
+  color: var(--court-slot-text);
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 0 3px 8px rgba(8, 29, 19, 0.25);
+  box-shadow: 0 3px 8px var(--court-slot-shadow);
   cursor: default;
   user-select: none;
 }
 
 .bc-slot.is-empty {
   justify-content: center;
-  border: 1px dashed rgba(255, 255, 255, 0.75);
-  background: rgba(9, 55, 33, 0.28);
-  color: rgba(255, 255, 255, 0.92);
+  border: 1px dashed var(--court-empty-border);
+  background: var(--court-empty-bg);
+  color: var(--court-empty-text);
   font-weight: 500;
   box-shadow: none;
 }
@@ -469,8 +492,8 @@ button {
 }
 
 .bc-slot.is-picked {
-  border-color: #fff;
-  outline: 3px solid #facc15;
+  border-color: var(--court-selected-border);
+  outline: 3px solid var(--court-selected-ring);
   outline-offset: 2px;
 }
 
