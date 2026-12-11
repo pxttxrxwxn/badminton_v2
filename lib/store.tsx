@@ -37,6 +37,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type
 
 export type Action =
   | { t: "addPlayers"; names: string[]; now: string }
+  | { t: "addPair"; names: [string, string]; now: string }
   | { t: "removePlayer"; id: number }
   | { t: "linkPair"; a: number; b: number }
   | { t: "unlink"; id: number }
@@ -144,7 +145,7 @@ function setCourt(
 export function reducer(s: AppState, a: Action): AppState {
   switch (a.t) {
     case "addPlayers": {
-      const names = a.names.map((n) => n.trim()).filter((n) => n.length > 0).slice(0, 2);
+      const names = a.names.map((n) => n.trim()).filter((n) => n.length > 0);
       if (names.length === 0) return s;
       const base = s.id;
       const ps = names.map((name, i) => ({
@@ -154,10 +155,26 @@ export function reducer(s: AppState, a: Action): AppState {
         since: a.now,
         games: 0,
         waited: 0,
-        pair: names.length === 2 ? base + (i === 0 ? 1 : 0) : null,
+        pair: null,
         cs: 0,
       }));
       return { ...s, players: [...s.players, ...ps], id: base + names.length };
+    }
+    case "addPair": {
+      const names = a.names.map((n) => n.trim());
+      if (names.length !== 2 || names.some((n) => n.length === 0)) return s;
+      const base = s.id;
+      const ps = names.map((name, i) => ({
+        id: base + i,
+        name,
+        st: "w" as const,
+        since: a.now,
+        games: 0,
+        waited: 0,
+        pair: base + (i === 0 ? 1 : 0),
+        cs: 0,
+      }));
+      return { ...s, players: [...s.players, ...ps], id: base + 2 };
     }
     case "removePlayer":
       return { ...s, ...qDelPlayer(s.players, s.courts, s.A, s.B, a.id) };

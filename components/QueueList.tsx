@@ -19,6 +19,7 @@ export default function QueueList() {
     <div className="card stack">
       <h2 className="sec">คิวรอ ({waiting.length})</h2>
       <AddBar
+        variant="bulkOnly"
         onAdd={(names) => dispatch({ t: "addPlayers", names, now: new Date().toISOString() })}
       />
       <ul className="clean">

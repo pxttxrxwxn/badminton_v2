@@ -76,6 +76,9 @@ export default function SetupForm() {
     <div className="stack">
       <AddBar
         onAdd={(names) => dispatch({ t: "addPlayers", names, now: new Date().toISOString() })}
+        onAddPair={([x, y]) =>
+          dispatch({ t: "addPair", names: [x, y], now: new Date().toISOString() })
+        }
       />
       <div className="stack-tight">
         <label className="sec" htmlFor="court-count">

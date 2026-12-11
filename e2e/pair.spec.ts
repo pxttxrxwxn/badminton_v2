@@ -19,11 +19,8 @@ test("pair: set1 แพ้ออก set2 veterans ออกไม่สนผล
   await page.getByRole("button", { name: /ยืนยัน/ }).click();
 
   // เพิ่ม E F แล้วส่งลงสนามเดียวกัน (A,B อยู่ต่อ)
-  const single = page.getByPlaceholder("ชื่อผู้เล่น (เดี่ยว)");
-  for (const n of ["E", "F"]) {
-    await single.fill(n);
-    await single.press("Enter");
-  }
+  await page.getByPlaceholder("วางรายชื่อหลายคน").fill(["E", "F"].join("\n"));
+  await page.getByRole("button", { name: "เพิ่ม 2 คน" }).click();
   for (const n of ["E", "F"]) {
     await page.getByRole("button", { name: n, exact: true }).click();
   }

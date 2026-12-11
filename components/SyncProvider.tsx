@@ -31,6 +31,7 @@ export function useSend(): (a: Action) => void {
 // toggleSelect/toSetup/resetAll/replaceRemote เป็น local-only ไม่ต้อง push
 const MUTATING = new Set<Action["t"]>([
   "addPlayers",
+  "addPair",
   "removePlayer",
   "linkPair",
   "unlink",
