@@ -2,7 +2,8 @@
 
 import { useStore } from "@/lib/store";
 import { useSend } from "@/components/SyncProvider";
-import { fmtSince } from "@/lib/format";
+import { fmtElapsed } from "@/lib/format";
+import { totalWait } from "@/lib/queue";
 import AddBar from "./AddBar";
 import { useNow } from "./useNow";
 
@@ -12,7 +13,7 @@ export default function QueueList() {
   const nowMs = useNow(true);
   const waiting = state.players
     .filter((p) => p.st === "w")
-    .sort((a, b) => Date.parse(a.since) - Date.parse(b.since));
+    .sort((a, b) => Date.parse(a.since) - a.waited - (Date.parse(b.since) - b.waited));
   const selected = new Set([...state.A, ...state.B]);
   return (
     <div className="card stack">
@@ -32,7 +33,7 @@ export default function QueueList() {
               {p.pair !== null && <span className="tag">คู่</span>}
             </button>
             <span className="meta mono">
-              {fmtSince(p.since, nowMs)} · {p.games} เกม
+              {fmtElapsed(totalWait(p, nowMs))} · {p.games} เกม
             </span>
             {p.pair !== null && (
               <button className="btn btn-quiet" onClick={() => dispatch({ t: "unlink", id: p.id })}>

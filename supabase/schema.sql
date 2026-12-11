@@ -85,7 +85,8 @@ begin
   update players set
     st = 'p',
     cs = 0,
-    waited = waited + (extract(epoch from (p_now - since)) * 1000)::bigint
+    waited = waited + greatest((extract(epoch from (p_now - since)) * 1000)::bigint, 0),
+    since = p_now
     where session_id = p_session_id and player_id = any(p_ids);
   return jsonb_build_object('ok', true);
 end $$;
@@ -122,7 +123,8 @@ begin
     games = pl.games + 1,
     cs = case when pl.player_id = any(v_leaving) then 0 else pl.cs + 1 end,
     st = case when pl.player_id = any(v_leaving) then 'w' else 'p' end,
-    since = case when pl.player_id = any(v_leaving) then p_now else pl.since end
+    since = case when pl.player_id = any(v_leaving) then p_now else pl.since end,
+    waited = case when pl.player_id = any(v_leaving) then 0 else pl.waited end
     where pl.session_id = p_session_id and pl.player_id = any(v_p);
   update courts set
     p = (

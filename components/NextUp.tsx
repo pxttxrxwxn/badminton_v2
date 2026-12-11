@@ -5,7 +5,7 @@ import { need, units } from "@/lib/queue";
 
 export default function NextUp() {
   const { state } = useStore();
-  const sinceOf = new Map(state.players.map((p) => [p.id, Date.parse(p.since)]));
+  const sinceOf = new Map(state.players.map((p) => [p.id, Date.parse(p.since) - (p.waited || 0)]));
   const groups = units(state.players)
     .map((ids) => ({
       ids,

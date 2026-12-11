@@ -32,7 +32,7 @@ function PlayBody({ sessionId }: { sessionId: string | null }) {
       <header className="page-head">
         <p className="head-stats">
           กำลังเล่น {playing} · รอคิว {waiting} · ทั้งหมด {state.players.length} · โหมด{" "}
-          {state.cfg.rule === "busy" ? "คนเยอะ" : "คู่ประจำ"}
+          {state.cfg.rule === "busy" ? "คนเยอะ (ออก 4)" : "คู่ประจำ (ออก 2)"}
         </p>
         <div className="btn-row">
           <button
@@ -59,7 +59,6 @@ function PlayBody({ sessionId }: { sessionId: string | null }) {
       )}
       <RuleCard rule={state.cfg.rule} onChange={(rule) => dispatch({ t: "setRule", rule })} />
       <NextUp />
-      <TeamTray />
       <div className="grid-courts">
         {state.courts.map((_, i) => (
           <CourtCard key={i} idx={i} />
@@ -70,6 +69,7 @@ function PlayBody({ sessionId }: { sessionId: string | null }) {
           เพิ่มสนาม
         </button>
       )}
+      <TeamTray />
       <QueueList />
     </main>
   );

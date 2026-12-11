@@ -11,6 +11,11 @@ export function isVeteran(p: Player): boolean {
   return (p.cs || 0) >= 1;
 }
 
+// เวลารอสะสมทั้งหมด: waited เดิม + ช่วงปัจจุบันตั้งแต่ since
+export function totalWait(p: Player, nowMs: number): number {
+  return (p.waited || 0) + Math.max(0, nowMs - Date.parse(p.since));
+}
+
 export function filled(court: Court): number {
   return court.p.filter((id) => id !== null).length;
 }
@@ -113,7 +118,8 @@ export function assign(
       ? {
           ...p,
           st: "p" as const,
-          waited: p.waited + (nowMs - Date.parse(p.since)),
+          waited: p.waited + Math.max(0, nowMs - Date.parse(p.since)),
+          since: now,
           cs: 0,
         }
       : p,
@@ -144,7 +150,7 @@ export function auto(
 ): { court: Court; players: Player[] } {
   const n = need(court);
   if (n === 0) return { court, players };
-  const sinceOf = new Map(players.map((p) => [p.id, Date.parse(p.since)]));
+  const sinceOf = new Map(players.map((p) => [p.id, Date.parse(p.since) - (p.waited || 0)]));
   const ordered = units(players).sort(
     (a, b) =>
       Math.min(...a.map((id) => sinceOf.get(id) ?? Infinity)) -
@@ -251,6 +257,7 @@ export function finDone(
       cs: out ? 0 : p.cs + 1,
       st: out ? ("w" as const) : ("p" as const),
       since: out ? now : p.since,
+      waited: out ? 0 : p.waited,
     };
   });
   const slots: (number | null)[] = court.p.map((id) =>
@@ -266,6 +273,32 @@ export function finDone(
       t: null,
     },
     players: nextPlayers,
+  };
+}
+
+// เอาคนออกจากสนามก่อนเริ่มเกมเท่านั้น (t === null && !fin)
+// เวลารอนับต่อ: สะสมช่วงบนสนามเข้า waited แล้วตั้ง since = now ไม่รีเซ็ตเป็น 00
+export function unassignSlot(
+  court: Court,
+  players: Player[],
+  id: number,
+  now: string,
+): { court: Court; players: Player[] } {
+  if (court.fin || court.t !== null) return { court, players };
+  if (!court.p.includes(id)) return { court, players };
+  const nowMs = Date.parse(now);
+  return {
+    court: { ...court, p: court.p.map((x) => (x === id ? null : x)) },
+    players: players.map((p) =>
+      p.id === id
+        ? {
+            ...p,
+            st: "w" as const,
+            waited: p.waited + Math.max(0, nowMs - Date.parse(p.since)),
+            since: now,
+          }
+        : p,
+    ),
   };
 }
 

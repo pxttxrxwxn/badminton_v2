@@ -16,7 +16,9 @@ import {
   start,
   startCourt,
   tog,
+  totalWait,
   tryAdd,
+  unassignSlot,
   units,
   win,
 } from "@/lib/queue";
@@ -173,8 +175,8 @@ describe("4. เปลี่ยนกฎกลางคัน", () => {
     for (const id of [1, 2, 3, 4]) {
       expect(byId(r.players, id).games).toBe(1);
     }
-    // เซตถัดไปใช้ pair ได้โดยตัวเลขเดิมยังอยู่
-    expect(byId(r.players, 1).waited).toBeGreaterThan(0);
+    // ออกหลังจบเกม เวลารอรีเซ็ตเป็น 0 แต่ games ยังอยู่
+    expect(byId(r.players, 1).waited).toBe(0);
   });
 });
 
@@ -280,5 +282,39 @@ describe("7. add ไม่แยกคู่ + auto เรียงรอนา�
     const started = start([mk(1, "A")], T0);
     expect(started[0].since).toBe(T0);
     expect(started[0].cs).toBe(0);
+  });
+});
+
+describe("8. เอาออกก่อนเริ่มเกม เวลานับต่อ", () => {
+  it("assign -> unassign สะสมเวลาบนสนาม ไม่รีเซ็ต 00", () => {
+    const tAssign = "2026-12-11T09:00:00.000Z";
+    const tRemove = "2026-12-11T09:10:00.000Z";
+    const tCheck = "2026-12-11T09:15:00.000Z";
+    const base = "2026-12-11T08:00:00.000Z";
+    let players = [1, 2, 3, 4].map((id) => mk(id, `P${id}`, { since: base }));
+    const r1 = assign(emptyCourt("pair"), players, [1, 2, 3, 4], "pair", tAssign);
+    expect(byId(r1.players, 1).waited).toBeGreaterThan(0);
+    const r2 = unassignSlot(r1.court, r1.players, 1, tRemove);
+    const back = byId(r2.players, 1);
+    expect(back.st).toBe("w");
+    // 60 นาทีในคิว + 10 นาทีบนสนาม = 70 นาทีสะสม
+    expect(back.waited).toBe(70 * 60 * 1000);
+    // อีก 5 นาทีต่อมา ต้องได้ 75 ไม่ใช่ 5
+    expect(totalWait(back, Date.parse(tCheck))).toBe(75 * 60 * 1000);
+  });
+
+  it("finDone ออกหลังจบเกม รีเซ็ต 00", () => {
+    const base = "2026-12-11T08:00:00.000Z";
+    const tEnd = "2026-12-11T09:30:00.000Z";
+    let players = [1, 2, 3, 4].map((id) => mk(id, `P${id}`, { since: base }));
+    let r = assign(emptyCourt("pair"), players, [1, 2, 3, 4], "pair", T0);
+    r = startCourt(r.court, r.players, T0);
+    r = done(r.court, r.players);
+    r = win(r.court, r.players, 0);
+    r = finDone(r.court, r.players, tEnd);
+    const back = byId(r.players, 3);
+    expect(back.st).toBe("w");
+    expect(back.waited).toBe(0);
+    expect(totalWait(back, Date.parse(tEnd))).toBe(0);
   });
 });

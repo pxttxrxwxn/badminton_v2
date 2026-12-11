@@ -2,7 +2,7 @@
 
 import { useStore } from "@/lib/store";
 import { useSend } from "@/components/SyncProvider";
-import { filled, isVeteran, locked, need } from "@/lib/queue";
+import { filled, isVeteran, locked, need, totalWait } from "@/lib/queue";
 import { fmtElapsed } from "@/lib/format";
 import { useNow } from "./useNow";
 import BadmintonCourt from "./BadmintonCourt";
@@ -39,6 +39,29 @@ export default function CourtCard({ idx }: { idx: number }) {
           swappable={k > 0}
           onSwap={(from, to) => dispatch({ t: "swapCourt", idx, from, to })}
         />
+        {k > 0 && (
+          <ul className="clean">
+            {court.p.map((id) => {
+              if (id === null) return null;
+              const p = byId.get(id);
+              return (
+                <li key={id} className="chip-row">
+                  <span className="grow">
+                    {nameOf(id)}{" "}
+                    {p && <span className="meta mono">{fmtElapsed(totalWait(p, nowMs))}</span>}
+                  </span>
+                  <button
+                    className="btn btn-quiet"
+                    aria-label={`เอาออก ${nameOf(id)}`}
+                    onClick={() => dispatch({ t: "unassignSlot", idx, id, now: now() })}
+                  >
+                    เอาออก
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
         <div className="btn-row">
           <button
             className="btn btn-primary"
@@ -80,7 +103,23 @@ export default function CourtCard({ idx }: { idx: number }) {
             swappable
             onSwap={(from, to) => dispatch({ t: "swapCourt", idx, from, to })}
           />
-          <p className="timer mono">ยังไม่เริ่ม</p>
+          <ul className="clean">
+            {court.p.map((id) => {
+              if (id === null) return null;
+              return (
+                <li key={id} className="chip-row">
+                  <span className="grow">{nameOf(id)}</span>
+                  <button
+                    className="btn btn-quiet"
+                    aria-label={`เอาออก ${nameOf(id)}`}
+                    onClick={() => dispatch({ t: "unassignSlot", idx, id, now: now() })}
+                  >
+                    เอาออก
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
           <div className="btn-row">
             <button
               className="btn btn-primary"

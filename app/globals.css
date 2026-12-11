@@ -1,32 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f5f7fa;
+  --bg: #f7f8fa;
   --card: #ffffff;
-  --raised: #eceff4;
-  --line: rgba(17, 24, 39, 0.08);
-  --text: #111827;
-  --text-2: #4b5565;
-  --muted: #6b7487;
-  --accent: #15803d;
+  --raised: #f1f3f6;
+  --line: rgba(17, 24, 39, 0.09);
+  --text: #16181d;
+  --text-2: #4b5563;
+  --muted: #6b7280;
+  --accent: #1a7a43;
   --accent-text: #ffffff;
-  --accent-soft: rgba(21, 128, 61, 0.1);
+  --accent-soft: rgba(26, 122, 67, 0.08);
   --danger: #dc2626;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b0d14;
-    --card: #11141c;
-    --raised: #1a1e28;
-    --line: rgba(238, 240, 245, 0.08);
-    --text: #eef0f5;
-    --text-2: #a3a9b8;
-    --muted: #7a8296;
-    --accent: #4ade80;
-    --accent-text: #052e16;
-    --accent-soft: rgba(74, 222, 128, 0.12);
+    --bg: #0e0f12;
+    --card: #16181d;
+    --raised: #1e2128;
+    --line: rgba(255, 255, 255, 0.09);
+    --text: #f3f4f6;
+    --text-2: #a1a8b5;
+    --muted: #7d8592;
+    --accent: #7dd8a5;
+    --accent-text: #0e2418;
+    --accent-soft: rgba(125, 216, 165, 0.12);
     --danger: #e5484d;
   }
 }
@@ -74,17 +74,30 @@ button {
   gap: 8px;
 }
 
+.rule-opts {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .rule-opts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .page-title {
-  font-size: 28px;
-  line-height: 1.2;
+  font-size: 24px;
+  line-height: 1.25;
   font-weight: 700;
+  letter-spacing: -0.01em;
   margin: 0;
 }
 
 .sec {
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
-  color: var(--text-2);
+  color: var(--muted);
   margin: 0;
 }
 
@@ -92,7 +105,7 @@ button {
 .card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 16px;
 }
 
@@ -120,6 +133,7 @@ button {
   border: 1px solid var(--line);
   background: var(--raised);
   color: var(--text);
+  font-weight: 500;
   cursor: pointer;
   transition:
     background-color 0.15s var(--ease),
@@ -137,9 +151,9 @@ button {
 }
 
 .btn-primary {
-  background: var(--accent);
-  border-color: transparent;
-  color: var(--accent-text);
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
   font-weight: 700;
 }
 
@@ -239,7 +253,7 @@ button {
 
 .head-stats {
   font-size: 14px;
-  color: var(--text-2);
+  color: var(--muted);
   margin: 0;
 }
 

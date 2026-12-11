@@ -35,7 +35,7 @@ export default function JoinPage({ params }: { params: Promise<{ sessionId: stri
         <div className="card stack">
           <p className="head-stats">
             ผู้เล่น {snap.players.length} คน · สนาม {snap.courts.length} · โหมด{" "}
-            {snap.cfg.rule === "busy" ? "คนเยอะ" : "คู่ประจำ"}
+            {snap.cfg.rule === "busy" ? "คนเยอะ (ออก 4)" : "คู่ประจำ (ออก 2)"}
           </p>
           <button className="btn btn-primary" onClick={() => setEntered(true)}>
             เข้าห้อง

@@ -30,6 +30,7 @@ import {
   startCourt as qStartCourt,
   tog as qTog,
   unlink as qUnlink,
+  unassignSlot as qUnassignSlot,
   win as qWin,
 } from "./queue";
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
@@ -53,6 +54,7 @@ export type Action =
     }
   | { t: "assignSel"; idx: number; now: string }
   | { t: "autoSel"; idx: number; now: string }
+  | { t: "unassignSlot"; idx: number; id: number; now: string }
   | { t: "startCourt"; idx: number; now: string }
   | { t: "doneGame"; idx: number }
   | { t: "pickWin"; idx: number; side: 0 | 1 }
@@ -208,6 +210,13 @@ export function reducer(s: AppState, a: Action): AppState {
       const court = s.courts[a.idx];
       if (!court) return s;
       const r = qAuto(court, s.players, s.cfg.rule, a.now);
+      if (r.court === court) return s;
+      return { ...s, courts: s.courts.map((c, i) => (i === a.idx ? r.court : c)), players: r.players };
+    }
+    case "unassignSlot": {
+      const court = s.courts[a.idx];
+      if (!court) return s;
+      const r = qUnassignSlot(court, s.players, a.id, a.now);
       if (r.court === court) return s;
       return { ...s, courts: s.courts.map((c, i) => (i === a.idx ? r.court : c)), players: r.players };
     }
