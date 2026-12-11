@@ -3,6 +3,9 @@
 > ที่มา: `D:\badminton/doc/spec.md` เทียบกับโค้ดจริง `index.html / js/*.js / style.css`
 > สถานะ spec: blueprint เวอร์ชันใหม่ (busy/pair, ตัดบิล, Supabase) — ไม่ใช่ as-built ของโค้ดปัจจุบัน
 
+## Skill ที่ต้องใช้
+- `plan-writing`, `architecture`
+
 ## คำตอบ: spec สร้างใหม่ได้ ~70% ต้องเติมอีก 30%
 
 - ใช้ได้เลย: Data model Player/Court (spec §3), กฎ busy/pair + locked/forcedOut/finDone (spec §4), units/tryAdd/clk/assign/auto (spec §4.1–4.3), UI ไทย + mobile-first + dark mode + timer (spec §8)

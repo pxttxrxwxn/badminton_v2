@@ -4,6 +4,10 @@
 > เป้าหมาย: ออกแบบเวอร์ชันใหม่ + สเปกกฎหมุนเวียน busy/pair ที่ implement แล้ว
 > สถานะ: implement rotation เสร็จ ทดสอบด้วย node harness
 
+## Skill ที่ต้องใช้
+- `architecture`, `brainstorming`, `documentation-templates`
+- เสนอใหม่: `badminton-spec` (กฎ busy/pair, data model Player/Court)
+
 ## 1. ภาพรวม
 
 แอปจัดคิวแบดมินตันสำหรับวันแข่งจริง เปิดด้วย browser ได้ ไม่ต้องล็อกอินซับซ้อน

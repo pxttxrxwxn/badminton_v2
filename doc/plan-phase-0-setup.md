@@ -1,5 +1,8 @@
 # Phase 0 — ตั้งโครง Next.js + TS (รันได้เปล่าๆ)
 
+## Skill ที่ต้องใช้
+- `architecture`, `nodejs-best-practices`, `nextjs-react-expert`, `tailwind-patterns`
+
 ## เป้าหมาย
 มีโครง greenfield รัน `npm run dev` ได้ มี types ตรง spec §3 ครบ ยังไม่มี logic คิว
 

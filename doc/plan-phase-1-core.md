@@ -1,5 +1,9 @@
 # Phase 1 — Core queue logic (pure TS + test)
 
+## Skill ที่ต้องใช้
+- `tdd-workflow`, `testing-patterns`, `clean-code`, `nodejs-best-practices`
+- เสนอใหม่: `queue-logic` (units/link/assign/auto/done/win/locked/finDone)
+
 ## เป้าหมาย
 `lib/queue.ts` ทำงานได้โดยไม่มี UI/Supabase ครอบ acceptance spec §12 ทั้ง 6 ข้อ
 

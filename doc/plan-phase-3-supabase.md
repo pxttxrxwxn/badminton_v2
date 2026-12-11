@@ -2,6 +2,10 @@
 
 ## การตัดสินใจที่ล็อก
 - Supabase Postgres + Realtime (แปลงจาก schema Firestore spec §7.2)
+
+## Skill ที่ต้องใช้
+- `database-design`, `api-patterns`, `deployment-procedures`
+- เสนอใหม่: `supabase-realtime-sync` (schema Postgres, RLS open-by-link, RPC กันชน, QR join)
 - RLS = เปิดด้วย link (anon อ่าน/เขียนได้เฉพาะ session_id ที่ join)
 - Deploy = Vercel + Supabase Cloud, QR link ชี้ `/join/[sessionId]`
 

@@ -1,5 +1,8 @@
 # Phase 2 — Setup + Play UI (ไทยล้วน)
 
+## Skill ที่ต้องใช้
+- `nextjs-react-expert`, `tailwind-patterns`, `frontend-design`, `mobile-design`, `i18n-localization`
+
 ## เป้าหมาย
 ผู้ใช้เปิด browser เล่นได้จริงโดยยังไม่ต้องมี Supabase (ใช้ state ใน memory + localStorage cache key `badm_v4`)
 

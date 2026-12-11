@@ -1,5 +1,8 @@
 # Phase 4 — ตรวจสอบ + เกณฑ์รับงาน
 
+## Skill ที่ต้องใช้
+- `webapp-testing`, `testing-patterns`, `performance-profiling`, `lint-and-validate`, `deployment-procedures`
+
 ## 4.1 Unit (ต้องเขียวก่อน merge)
 ```bash
 npx vitest run
