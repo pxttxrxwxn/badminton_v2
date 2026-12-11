@@ -80,7 +80,7 @@ begin
   if v_n > 0 then
     return jsonb_build_object('ok', false, 'reason', 'not_waiting');
   end if;
-  update courts set p = p_p, rule = p_rule, t = coalesce(t, p_now)
+  update courts set p = p_p, rule = p_rule
     where session_id = p_session_id and idx = p_idx;
   update players set
     st = 'p',
@@ -135,10 +135,7 @@ begin
     fin = false,
     out = '{}',
     w = null,
-    t = case when (
-      select count(*) from unnest(v_p) as y(id)
-      where y.id is not null and not coalesce(y.id = any(v_leaving), false)
-    ) = 4 then p_now else null end
+    t = null
     where session_id = p_session_id and idx = p_idx;
   return jsonb_build_object('ok', true);
 end $$;

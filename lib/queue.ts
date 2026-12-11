@@ -118,11 +118,21 @@ export function assign(
         }
       : p,
   );
-  const full = slots.every((x) => x !== null);
   return {
-    court: { ...court, p: slots, rule, t: full ? (court.t ?? now) : court.t },
+    court: { ...court, p: slots, rule },
     players: nextPlayers,
   };
+}
+
+// เริ่มจับเวลาหลังลงสนามครบ 4 แล้วเท่านั้น กดก่อนเริ่มลากสลับตำแหน่งได้
+export function startCourt(
+  court: Court,
+  players: Player[],
+  now: string,
+): { court: Court; players: Player[] } {
+  if (court.fin) return { court, players };
+  if (filled(court) !== 4 || court.t !== null) return { court, players };
+  return { court: { ...court, t: now }, players };
 }
 
 // units เรียงรอนานสุดก่อน ไม่แยกคู่ หน่วยไหนไม่พอที่ข้ามไปก่อน
@@ -163,12 +173,12 @@ export function locked(court: Court, player: Player): boolean {
   return isVeteran(player);
 }
 
-// เต็ม 4 เท่านั้นถึงจบเกมได้
+// เต็ม 4 และเริ่มจับเวลาแล้วเท่านั้นถึงจบเกมได้
 export function done(
   court: Court,
   players: Player[],
 ): { court: Court; players: Player[] } {
-  if (filled(court) !== 4) return { court, players };
+  if (filled(court) !== 4 || court.t === null) return { court, players };
   return { court: { ...court, fin: true, out: forcedOut(court, players) }, players };
 }
 
@@ -246,7 +256,6 @@ export function finDone(
   const slots: (number | null)[] = court.p.map((id) =>
     id !== null && leaving.has(id) ? null : id,
   );
-  const remain = slots.filter((x) => x !== null).length;
   return {
     court: {
       ...court,
@@ -254,10 +263,40 @@ export function finDone(
       fin: false,
       out: [],
       w: null,
-      t: remain === 4 ? now : null,
+      t: null,
     },
     players: nextPlayers,
   };
+}
+
+// สลับตำแหน่งยืนในสนามเท่านั้น ไม่แตะ cs/games/pair
+// สลับได้จนกว่าจะกดเริ่มจับเวลา เริ่มแล้วล็อก
+export function swapSlots(court: Court, from: number, to: number): Court {
+  if (from === to) return court;
+  if (from < 0 || from > 3 || to < 0 || to > 3) return court;
+  if (court.fin || court.t !== null) return court;
+  const p: (number | null)[] = [...court.p];
+  [p[from], p[to]] = [p[to], p[from]];
+  return { ...court, p };
+}
+
+// สลับถาดเลือก A/B ข้ามทีมหรือในทีมเดียวกันก็ได้ ไม่แตะ player
+export function swapTray(
+  A: number[],
+  B: number[],
+  fromTeam: "A" | "B",
+  fromIdx: number,
+  toTeam: "A" | "B",
+  toIdx: number,
+): { A: number[]; B: number[] } {
+  const a = [...A];
+  const b = [...B];
+  const src = fromTeam === "A" ? a : b;
+  const dst = toTeam === "A" ? a : b;
+  if (fromTeam === toTeam && fromIdx === toIdx) return { A, B };
+  if (!src[fromIdx] || !dst[toIdx]) return { A, B };
+  [src[fromIdx], dst[toIdx]] = [dst[toIdx], src[fromIdx]];
+  return { A: a, B: b };
 }
 
 export function emptyCourt(rule: Rule): Court {

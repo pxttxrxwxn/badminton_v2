@@ -25,6 +25,9 @@ import {
   link as qLink,
   allOut as qAllOut,
   noneOut as qNoneOut,
+  swapSlots as qSwapSlots,
+  swapTray as qSwapTray,
+  startCourt as qStartCourt,
   tog as qTog,
   unlink as qUnlink,
   win as qWin,
@@ -40,8 +43,17 @@ export type Action =
   | { t: "setRule"; rule: Rule }
   | { t: "startGame"; now: string; sessionId: string }
   | { t: "toggleSelect"; id: number }
+  | { t: "swapCourt"; idx: number; from: number; to: number }
+  | {
+      t: "swapTray";
+      fromTeam: "A" | "B";
+      fromIdx: number;
+      toTeam: "A" | "B";
+      toIdx: number;
+    }
   | { t: "assignSel"; idx: number; now: string }
   | { t: "autoSel"; idx: number; now: string }
+  | { t: "startCourt"; idx: number; now: string }
   | { t: "doneGame"; idx: number }
   | { t: "pickWin"; idx: number; side: 0 | 1 }
   | { t: "togOut"; idx: number; id: number }
@@ -178,6 +190,13 @@ export function reducer(s: AppState, a: Action): AppState {
     }
     case "toggleSelect":
       return { ...s, ...qClk(s.A, s.B, s.players, a.id) };
+    case "swapCourt": {
+      const court = s.courts[a.idx];
+      if (!court) return s;
+      return setCourt(s, a.idx, qSwapSlots(court, a.from, a.to));
+    }
+    case "swapTray":
+      return { ...s, ...qSwapTray(s.A, s.B, a.fromTeam, a.fromIdx, a.toTeam, a.toIdx) };
     case "assignSel": {
       const court = s.courts[a.idx];
       if (!court) return s;
@@ -197,6 +216,12 @@ export function reducer(s: AppState, a: Action): AppState {
       if (!court) return s;
       const r = qDone(court, s.players);
       return setCourt({ ...s, players: r.players }, a.idx, r.court);
+    }
+    case "startCourt": {
+      const court = s.courts[a.idx];
+      if (!court) return s;
+      const r = qStartCourt(court, s.players, a.now);
+      return setCourt(s, a.idx, r.court);
     }
     case "pickWin": {
       const court = s.courts[a.idx];

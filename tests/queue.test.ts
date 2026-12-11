@@ -14,6 +14,7 @@ import {
   need,
   noneOut,
   start,
+  startCourt,
   tog,
   tryAdd,
   units,
@@ -55,9 +56,13 @@ describe("1. busy ออก 4 เข้า 4", () => {
 
     let r = assign(court, players, [1, 2, 3, 4], "busy", T0);
     expect(r.court.p).toEqual([1, 2, 3, 4]);
-    expect(r.court.t).toBe(T0);
+    expect(r.court.t).toBeNull();
     expect(r.court.rule).toBe("busy");
     expect(byId(r.players, 1).st).toBe("p");
+    players = r.players;
+
+    r = startCourt(r.court, players, T0);
+    expect(r.court.t).toBe(T0);
     players = r.players;
 
     r = done(r.court, players);
@@ -88,6 +93,9 @@ describe("2. pair set1 ไม่มี veterans แพ้ออก", () => {
     let r = assign(mkCourt("pair", [1, 2, 3, 4]), players, [], "pair", T0);
     // assign ตรงสนามเต็มแล้วต้องไม่เปลี่ยน (need=0)
     expect(r.court.p).toEqual([1, 2, 3, 4]);
+
+    r = startCourt(r.court, r.players, T0);
+    expect(r.court.t).toBe(T0);
 
     r = done(r.court, r.players);
     expect(r.court.fin).toBe(true);
@@ -121,7 +129,10 @@ describe("3. pair set2 veterans ออกไม่สนผล", () => {
 
   it("E,F ชนะ A,B เก๋า → A,B ออก", () => {
     const { players, court } = setup();
-    let r = done(court, players);
+    const started = startCourt(court, players, T0);
+    expect(started.court.t).toBe(T0);
+
+    let r = done(started.court, players);
     expect([...r.court.out].sort()).toEqual([1, 2]);
 
     r = win(r.court, r.players, 1);
@@ -134,7 +145,8 @@ describe("3. pair set2 veterans ออกไม่สนผล", () => {
 
   it("A,B ชนะเอง → A,B ก็ยังออก", () => {
     const { players, court } = setup();
-    let r = done(court, players);
+    const started = startCourt(court, players, T0);
+    let r = done(started.court, players);
     r = win(r.court, r.players, 0);
     expect([...r.court.out].sort()).toEqual([1, 2]);
   });
@@ -146,6 +158,11 @@ describe("4. เปลี่ยนกฎกลางคัน", () => {
     // เซตนี้ล็อก busy ไว้แล้ว แม้ cfg จะเปลี่ยนเป็น pair
     let r = assign(emptyCourt("busy"), players, [1, 2, 3, 4], "busy", T0);
     expect(r.court.rule).toBe("busy");
+    // ยังไม่กดเริ่ม จบเกมไม่ได้
+    expect(done(r.court, players).court.fin).toBe(false);
+    players = r.players;
+
+    r = startCourt(r.court, players, T0);
     players = r.players;
 
     r = done(r.court, players);
@@ -196,7 +213,8 @@ describe("6. del กลางเกม", () => {
 
     const r = assign(d.courts[0], d.players, [5], "pair", T1);
     expect(r.court.p).toEqual([1, 5, 3, 4]);
-    expect(r.court.t).toBe(T1);
+    // เติมครบแล้วยังไม่เริ่มจับเวลา ต้องกดเริ่มเกมก่อน
+    expect(r.court.t).toBeNull();
   });
 });
 

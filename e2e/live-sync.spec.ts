@@ -27,6 +27,7 @@ test("live: 2 contexts เห็นห้องเดียวกัน realtime
   writeFileSync("test-results/live-session.txt", sessionId);
 
   await page1.getByTestId("court-0").getByRole("button", { name: /อัตโนมัติ/ }).click();
+  await page1.getByTestId("court-0").getByRole("button", { name: "เริ่มเกม", exact: true }).click();
   await expect(page1.getByRole("button", { name: "จบเกม" })).toBeVisible();
 
   await page2.goto(`/join/${sessionId}`);

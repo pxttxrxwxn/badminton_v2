@@ -6,6 +6,7 @@ test("busy: auto เต็ม 4 → done → win → finDone ออก 4", async
   await page.getByRole("button", { name: /คนเยอะ/ }).click();
   const court = page.getByTestId("court-0");
   await court.getByRole("button", { name: /อัตโนมัติ/ }).click();
+  await court.getByRole("button", { name: "เริ่มเกม", exact: true }).click();
   await expect(page.getByRole("button", { name: "จบเกม" })).toBeVisible();
   await page.getByRole("button", { name: "จบเกม" }).click();
   await page.getByRole("button", { name: "ทีม A ชนะ" }).click();

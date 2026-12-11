@@ -39,6 +39,7 @@ const MUTATING = new Set<Action["t"]>([
   "startGame",
   "assignSel",
   "autoSel",
+  "startCourt",
   "doneGame",
   "pickWin",
   "togOut",

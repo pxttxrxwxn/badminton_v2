@@ -5,6 +5,7 @@ import { useSend } from "@/components/SyncProvider";
 import { filled, isVeteran, locked, need } from "@/lib/queue";
 import { fmtElapsed } from "@/lib/format";
 import { useNow } from "./useNow";
+import BadmintonCourt from "./BadmintonCourt";
 
 export default function CourtCard({ idx }: { idx: number }) {
   const { state } = useStore();
@@ -19,6 +20,8 @@ export default function CourtCard({ idx }: { idx: number }) {
 
   const k = filled(court);
   const n = need(court);
+  const top = [court.p[0], court.p[1]];
+  const bottom = [court.p[2], court.p[3]];
 
   if (k < 4) {
     const sel = [...state.A, ...state.B];
@@ -29,15 +32,17 @@ export default function CourtCard({ idx }: { idx: number }) {
           สนาม {idx + 1}{" "}
           {k === 0 ? <span className="tag">สนามว่าง</span> : <span className="tag">มีคนค้าง {k}/4</span>}
         </h3>
-        <ul className="clean court-teams">
-          {court.p.map((id, i) => (
-            <li key={i}>{nameOf(id)}</li>
-          ))}
-        </ul>
+        <BadmintonCourt
+          top={top}
+          bottom={bottom}
+          nameOf={nameOf}
+          swappable={k > 0}
+          onSwap={(from, to) => dispatch({ t: "swapCourt", idx, from, to })}
+        />
         <div className="btn-row">
           <button
             className="btn btn-primary"
-            disabled={sel.length < n}
+            disabled={sel.length !== n}
             onClick={() => dispatch({ t: "assignSel", idx, now: now() })}
           >
             ส่งลงสนาม ({sel.length}/{n})
@@ -62,19 +67,43 @@ export default function CourtCard({ idx }: { idx: number }) {
   }
 
   if (!court.fin) {
+    if (court.t === null) {
+      return (
+        <div className="card stack" data-testid={`court-${idx}`}>
+          <h3 className="court-head">
+            สนาม {idx + 1} <span className="tag">รอเริ่มเกม</span>
+          </h3>
+          <BadmintonCourt
+            top={top}
+            bottom={bottom}
+            nameOf={nameOf}
+            swappable
+            onSwap={(from, to) => dispatch({ t: "swapCourt", idx, from, to })}
+          />
+          <p className="timer mono">ยังไม่เริ่ม</p>
+          <div className="btn-row">
+            <button
+              className="btn btn-primary"
+              onClick={() => dispatch({ t: "startCourt", idx, now: now() })}
+            >
+              เริ่มเกม
+            </button>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="card stack" data-testid={`court-${idx}`}>
         <h3 className="court-head">
           สนาม {idx + 1} <span className="tag tag-accent">กำลังเล่น</span>
         </h3>
-        <div className="court-teams">
-          <span>
-            A: {nameOf(court.p[0])} & {nameOf(court.p[1])}
-          </span>
-          <span>
-            B: {nameOf(court.p[2])} & {nameOf(court.p[3])}
-          </span>
-        </div>
+        <BadmintonCourt
+          top={top}
+          bottom={bottom}
+          nameOf={nameOf}
+          swappable={false}
+          onSwap={() => {}}
+        />
         <p className="timer mono">{court.t ? fmtElapsed(nowMs - Date.parse(court.t)) : "--:--"}</p>
         <div className="btn-row">
           <button className="btn btn-primary" onClick={() => dispatch({ t: "doneGame", idx })}>
@@ -90,6 +119,13 @@ export default function CourtCard({ idx }: { idx: number }) {
       <h3 className="court-head">
         สนาม {idx + 1} <span className="tag">จบเกมแล้ว</span>
       </h3>
+      <BadmintonCourt
+        top={top}
+        bottom={bottom}
+        nameOf={nameOf}
+        swappable={false}
+        onSwap={() => {}}
+      />
       <div className="btn-row">
         <button className="btn" aria-pressed={court.w === 0} onClick={() => dispatch({ t: "pickWin", idx, side: 0 })}>
           ทีม A ชนะ

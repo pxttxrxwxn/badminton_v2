@@ -8,6 +8,7 @@ test("เปลี่ยนกฎกลางคันเซตค้างใ�
     await page.getByRole("button", { name: n, exact: true }).click();
   }
   await court0.getByRole("button", { name: /ส่งลงสนาม/ }).click();
+  await court0.getByRole("button", { name: "เริ่มเกม", exact: true }).click();
   await page.getByRole("button", { name: "จบเกม" }).click();
 
   // เปลี่ยนเป็น busy กลางคัน แต่เซตนี้ล็อก pair ไว้แล้ว

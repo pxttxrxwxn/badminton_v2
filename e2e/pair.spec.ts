@@ -9,6 +9,7 @@ test("pair: set1 แพ้ออก set2 veterans ออกไม่สนผล
     await page.getByRole("button", { name: n, exact: true }).click();
   }
   await court.getByRole("button", { name: /ส่งลงสนาม/ }).click();
+  await court.getByRole("button", { name: "เริ่มเกม", exact: true }).click();
   await expect(page.getByRole("button", { name: "จบเกม" })).toBeVisible();
 
   // set1: A ชนะ → C,D ออก
@@ -27,6 +28,7 @@ test("pair: set1 แพ้ออก set2 veterans ออกไม่สนผล
     await page.getByRole("button", { name: n, exact: true }).click();
   }
   await court.getByRole("button", { name: /ส่งลงสนาม/ }).click();
+  await court.getByRole("button", { name: "เริ่มเกม", exact: true }).click();
   await expect(page.getByRole("button", { name: "จบเกม" })).toBeVisible();
 
   // set2: E,F ชนะ (ทีม B) แต่ A,B เก๋าต้องออกอยู่ดี
