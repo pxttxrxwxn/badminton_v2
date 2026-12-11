@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { useSend } from "@/components/SyncProvider";
@@ -33,6 +33,20 @@ export default function SetupForm() {
   const dispatch = useSend();
   const router = useRouter();
   const [pick, setPick] = useState<number[]>([]);
+  const courtCount = state.courts.length;
+  const [draft, setDraft] = useState(String(courtCount));
+
+  useEffect(() => {
+    setDraft(String(courtCount));
+  }, [courtCount]);
+
+  useEffect(() => {
+    if (draft === String(courtCount)) return;
+    if (draft.trim() === "") return;
+    if (!Number.isFinite(Number(draft))) return;
+    const id = setTimeout(() => dispatch({ t: "setCourtCount", n: Number(draft) }), 500);
+    return () => clearTimeout(id);
+  }, [draft, courtCount, dispatch]);
   const byId = new Map(state.players.map((p) => [p.id, p]));
   const groups = displayGroups(state.players);
   const canStart = state.players.length >= MIN_PLAYERS_TO_START;
@@ -73,8 +87,8 @@ export default function SetupForm() {
           type="number"
           min={MIN_COURTS}
           max={MAX_COURTS}
-          value={state.courts.length}
-          onChange={(e) => dispatch({ t: "setCourtCount", n: Number(e.target.value) })}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
         />
       </div>
       <RuleCard rule={state.cfg.rule} onChange={(rule) => dispatch({ t: "setRule", rule })} />
