@@ -13,11 +13,13 @@ import { reducer as applyAction, useStore, type Action } from "@/lib/store";
 import { assign as qAssign } from "@/lib/queue";
 import {
   fetchSnapshot,
+  isRoomClosedError,
   pushSnapshot,
   rpcAssign,
   rpcFinDone,
   subscribeSession,
 } from "@/lib/sync";
+import { useRouter } from "next/navigation";
 
 const Ctx = createContext<((a: Action) => void) | null>(null);
 
@@ -60,12 +62,14 @@ export function SyncProvider({
   children: ReactNode;
 }) {
   const { state, dispatch } = useStore();
+  const router = useRouter();
   const stateRef = useRef(state);
   stateRef.current = state;
   const chainRef = useRef(Promise.resolve());
   const dirtyRef = useRef(false);
   const [toast, setToast] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [closed, setClosed] = useState(false);
 
   // เปิดห้องครั้งแรก: มีข้อมูลแล้วดึง ไม่มีสร้างใหม่ แล้ว subscribe
   useEffect(() => {
@@ -77,12 +81,23 @@ export function SyncProvider({
         if (!alive) return;
         if (remote) dispatch({ t: "replaceRemote", snap: remote });
         else await pushSnapshot(sessionId, stateRef.current);
-      } catch {
-        if (alive) setToast("เชื่อมต่อห้องไม่สำเร็จ");
+      } catch (e) {
+        if (!alive) return;
+        if (isRoomClosedError(e)) {
+          setClosed(true);
+          return;
+        }
+        setToast("เชื่อมต่อห้องไม่สำเร็จ");
       }
       if (!alive) return;
       setReady(true);
-      unsub = subscribeSession(sessionId, (snap) => dispatch({ t: "replaceRemote", snap }));
+      unsub = subscribeSession(
+        sessionId,
+        (snap) => dispatch({ t: "replaceRemote", snap }),
+        () => {
+          if (alive) setClosed(true);
+        },
+      );
     })();
     return () => {
       alive = false;
@@ -105,6 +120,7 @@ export function SyncProvider({
 
   const send = useCallback(
     (a: Action) => {
+      if (closed) return;
       const before = stateRef.current;
       const next = applyAction(before, a);
       dispatch(a);
@@ -119,16 +135,32 @@ export function SyncProvider({
             const r = qAssign(court, before.players, sel, before.cfg.rule, a.now);
             if (r.court === court) return;
             const res = await rpcAssign(sessionId, a.idx, sel, r.court.p, before.cfg.rule, a.now);
-            if (!res.ok) throw new Error(res.reason ?? "conflict");
+            if (!res.ok) {
+              if (res.reason === "room_closed") {
+                setClosed(true);
+                return;
+              }
+              throw new Error(res.reason ?? "conflict");
+            }
           } else if (a.t === "confirmFin") {
             const court = before.courts[a.idx];
             if (!court) return;
             const res = await rpcFinDone(sessionId, a.idx, court.out, a.now);
-            if (!res.ok) throw new Error(res.reason ?? "conflict");
+            if (!res.ok) {
+              if (res.reason === "room_closed") {
+                setClosed(true);
+                return;
+              }
+              throw new Error(res.reason ?? "conflict");
+            }
           } else {
             await pushSnapshot(sessionId, next);
           }
-        } catch {
+        } catch (e) {
+          if (isRoomClosedError(e)) {
+            setClosed(true);
+            return;
+          }
           if (!navigator.onLine) {
             dirtyRef.current = true;
             setToast("ออฟไลน์ เก็บไว้ส่งตอนต่อเน็ต");
@@ -145,8 +177,25 @@ export function SyncProvider({
         }
       });
     },
-    [sessionId, dispatch],
+    [sessionId, dispatch, closed],
   );
+
+  if (closed) {
+    return (
+      <main className="page">
+        <p role="alert">ห้องนี้ปิดแล้ว เข้าไม่ได้</p>
+        <button
+          className="btn btn-primary"
+          onClick={() => {
+            dispatch({ t: "resetAll" });
+            router.push("/setup");
+          }}
+        >
+          กลับไปหน้า setup
+        </button>
+      </main>
+    );
+  }
 
   return (
     <Ctx.Provider value={send}>

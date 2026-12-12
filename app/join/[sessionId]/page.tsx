@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import { hasEnv } from "@/lib/supabase";
-import { fetchSnapshot } from "@/lib/sync";
+import { fetchSnapshot, isRoomClosedError } from "@/lib/sync";
 import type { RemoteSnap } from "@/lib/store";
 import PlayScreen from "@/components/PlayScreen";
 
@@ -22,7 +22,10 @@ export default function JoinPage({ params }: { params: Promise<{ sessionId: stri
         if (s) setSnap(s);
         else setErr(`ไม่พบห้อง ${sessionId} ตรวจลิงก์อีกครั้ง`);
       })
-      .catch(() => setErr("ดึงข้อมูลห้องไม่สำเร็จ ตรวจเน็ตอีกครั้ง"));
+      .catch((e) => {
+        if (isRoomClosedError(e)) setErr("ห้องนี้ปิดแล้ว เข้าไม่ได้");
+        else setErr("ดึงข้อมูลห้องไม่สำเร็จ ตรวจเน็ตอีกครั้ง");
+      });
   }, [sessionId]);
 
   if (entered) return <PlayScreen sessionId={sessionId} />;

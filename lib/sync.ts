@@ -25,20 +25,28 @@ interface DbCourt {
   rule: string;
 }
 
+// ลิงก์ห้องที่ปิดแล้วเข้าไม่ได้: fetch/subscribe โยน error นี้ (แยกจาก null = ไม่พบห้อง)
+export const ROOM_CLOSED = "ROOM_CLOSED";
+
 function validRule(r: unknown): r is "busy" | "pair" {
   return r === "busy" || r === "pair";
 }
 
-// ดึง snapshot ทั้งห้อง (ไม่มีแถว sessions = ห้องไม่มีอยู่จริง)
+export function isRoomClosedError(e: unknown): boolean {
+  return e instanceof Error && e.message === ROOM_CLOSED;
+}
+
+// ดึง snapshot ทั้งห้อง (ไม่มีแถว sessions = ห้องไม่มีอยู่จริง, status closed = โยน ROOM_CLOSED)
 export async function fetchSnapshot(sessionId: string): Promise<RemoteSnap | null> {
   const sb = getSupabase();
   const { data: sess, error: e0 } = await sb
     .from("sessions")
-    .select("id,rule")
+    .select("id,rule,status")
     .eq("id", sessionId)
     .maybeSingle();
   if (e0) throw e0;
   if (!sess) return null;
+  if ((sess as { status?: unknown }).status === "closed") throw new Error(ROOM_CLOSED);
   const sessRule = (sess as { rule: unknown }).rule;
   const { data: prows, error: e1 } = await sb
     .from("players")
@@ -80,11 +88,18 @@ export async function fetchSnapshot(sessionId: string): Promise<RemoteSnap | nul
   };
 }
 
-// อัปโหลด snapshot ทั้งก้อน (upsert + ลบแถวที่ local ไม่มีแล้ว)
+// อัปโหลด snapshot ทั้งก้อน (upsert + ลบแถวที่ local ไม่มีแล้ว, ไม่แตะ status กัน reopen ห้องที่ปิด)
 export async function pushSnapshot(sessionId: string, s: AppState): Promise<void> {
   const sb = getSupabase();
+  const { data: sess, error: eCheck } = await sb
+    .from("sessions")
+    .select("status")
+    .eq("id", sessionId)
+    .maybeSingle();
+  if (eCheck) throw eCheck;
+  if (sess && (sess as { status?: unknown }).status === "closed") throw new Error(ROOM_CLOSED);
   const { error: e0 } = await sb.from("sessions").upsert(
-    { id: sessionId, court_count: s.courts.length, rule: s.cfg.rule, status: "open" },
+    { id: sessionId, court_count: s.courts.length, rule: s.cfg.rule },
     { onConflict: "id" },
   );
   if (e0) throw e0;
@@ -141,6 +156,13 @@ export async function pushSnapshot(sessionId: string, s: AppState): Promise<void
   if (e3) throw e3;
 }
 
+// ปิดห้อง: ลิงก์เก่าเข้าไม่ได้อีก (fetch/subscribe เจอ ROOM_CLOSED)
+export async function closeRoom(sessionId: string): Promise<void> {
+  const sb = getSupabase();
+  const { error } = await sb.from("sessions").update({ status: "closed" }).eq("id", sessionId);
+  if (error) throw error;
+}
+
 export interface RpcResult {
   ok: boolean;
   reason?: string;
@@ -190,6 +212,7 @@ export async function rpcFinDone(
 export function subscribeSession(
   sessionId: string,
   onSnap: (snap: RemoteSnap) => void,
+  onClosed?: () => void,
 ): () => void {
   const sb = getSupabase();
   let alive = true;
@@ -197,7 +220,11 @@ export function subscribeSession(
     try {
       const s = await fetchSnapshot(sessionId);
       if (s && alive) onSnap(s);
-    } catch {
+    } catch (e) {
+      if (isRoomClosedError(e)) {
+        if (alive) onClosed?.();
+        return;
+      }
       // เงียบไว้ รอบหน้า realtime ดันมาใหม่
     }
   };

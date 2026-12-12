@@ -7,7 +7,7 @@ create table if not exists sessions (
   created_at timestamptz default now(),
   court_count int not null default 1 check (court_count between 1 and 8),
   rule text not null default 'pair' check (rule in ('busy','pair')),
-  status text not null default 'open'
+  status text not null default 'open' check (status in ('open','closed'))
 );
 
 create table if not exists players (
@@ -52,13 +52,19 @@ create policy "open by link" on players for all to anon using (true) with check 
 create policy "open by link" on courts for all to anon using (true) with check (true);
 
 -- ส่งลงสนามแบบกันชน: ล็อกแถวสนามก่อนเขียน กันกดพร้อมกัน 2 เครื่อง
+-- ห้องที่ปิดแล้ว (status closed) เขียนต่อไม่ได้
 create or replace function rpc_assign(
   p_session_id text, p_idx int, p_ids int[], p_p int[], p_rule text, p_now timestamptz
 ) returns jsonb language plpgsql as $$
 declare
   v_cur int[];
   v_n int;
+  v_status text;
 begin
+  select status into v_status from sessions where id = p_session_id;
+  if v_status = 'closed' then
+    return jsonb_build_object('ok', false, 'reason', 'room_closed');
+  end if;
   select p into v_cur from courts
     where session_id = p_session_id and idx = p_idx for update;
   if not found then
@@ -100,7 +106,12 @@ declare
   v_p int[];
   v_fin boolean;
   v_leaving int[];
+  v_status text;
 begin
+  select status into v_status from sessions where id = p_session_id;
+  if v_status = 'closed' then
+    return jsonb_build_object('ok', false, 'reason', 'room_closed');
+  end if;
   select rule, p, fin into v_rule, v_p, v_fin from courts
     where session_id = p_session_id and idx = p_idx for update;
   if not found then

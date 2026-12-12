@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { hasEnv } from "@/lib/supabase";
+import { closeRoom, isRoomClosedError } from "@/lib/sync";
 import { MAX_COURTS } from "@/lib/types";
 import { SyncProvider, useSend } from "@/components/SyncProvider";
 import CourtCard from "@/components/CourtCard";
@@ -21,8 +22,18 @@ function PlayBody({ sessionId }: { sessionId: string | null }) {
   const playing = state.players.filter((p) => p.st === "p").length;
   const waiting = state.players.filter((p) => p.st === "w").length;
 
-  const reset = () => {
-    if (!window.confirm("ล้างทั้งหมดเริ่มใหม่?")) return;
+  const reset = async () => {
+    if (!window.confirm("ปิดห้อง? ลิงก์แชร์จะเข้าไม่ได้อีก")) return;
+    if (sessionId && hasEnv()) {
+      try {
+        await closeRoom(sessionId);
+      } catch (e) {
+        if (!isRoomClosedError(e)) {
+          window.alert("ปิดห้องไม่สำเร็จ ลองอีกครั้ง");
+          return;
+        }
+      }
+    }
     dispatch({ t: "resetAll" });
     router.push("/setup");
   };
@@ -45,7 +56,7 @@ function PlayBody({ sessionId }: { sessionId: string | null }) {
             แก้ไขรายชื่อ
           </button>
           <button className="btn btn-danger" onClick={reset}>
-            ล้างทั้งหมด
+            ปิดห้อง
           </button>
           {sessionId && hasEnv() && (
             <button className="btn btn-primary" onClick={() => setShare(true)}>
