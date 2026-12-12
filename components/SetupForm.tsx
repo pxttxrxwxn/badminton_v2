@@ -97,30 +97,53 @@ export default function SetupForm() {
       <RuleCard rule={state.cfg.rule} onChange={(rule) => dispatch({ t: "setRule", rule })} />
       <div className="stack-tight">
         <h2 className="sec">รายชื่อ ({state.players.length})</h2>
-        <ul className="clean">
-          {groups.map((g) => (
-            <li key={g.join("-")} className="chip-row">
-              <button
-                className="btn btn-block grow"
-                aria-pressed={g.length === 1 && pick.includes(g[0])}
+        <div className="chip-row">
+          {groups.map((g) => {
+            const label = g.map((id) => byId.get(id)?.name ?? "?").join(" & ");
+            const selected = g.length === 1 && pick.includes(g[0]);
+            return (
+              <span
+                key={g.join("-")}
+                role="button"
+                tabIndex={0}
+                aria-label={label}
+                aria-pressed={selected}
                 onClick={() => tapUnit(g)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    tapUnit(g);
+                  }
+                }}
+                className={`btn tray-chip${selected ? " is-picked" : ""}`}
               >
-                {g.map((id) => byId.get(id)?.name ?? "?").join(" & ")}
-              </button>
-              {g.length === 2 && (
-                <button className="btn btn-quiet" onClick={() => dispatch({ t: "unlink", id: g[0] })}>
-                  แยกคู่
+                <span aria-hidden="true">{label}</span>
+                {g.length === 2 && (
+                  <button
+                    className="tray-x"
+                    aria-label={`แยกคู่ ${label}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      dispatch({ t: "unlink", id: g[0] });
+                    }}
+                  >
+                    แยก
+                  </button>
+                )}
+                <button
+                  className="tray-x"
+                  aria-label={`ลบ ${label}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    g.forEach((id) => dispatch({ t: "removePlayer", id }));
+                  }}
+                >
+                  ×
                 </button>
-              )}
-              <button
-                className="btn btn-danger"
-                onClick={() => g.forEach((id) => dispatch({ t: "removePlayer", id }))}
-              >
-                ลบ
-              </button>
-            </li>
-          ))}
-        </ul>
+              </span>
+            );
+          })}
+        </div>
       </div>
       <button className="btn btn-primary btn-block" disabled={!canStart} onClick={start}>
         เริ่มเกม
