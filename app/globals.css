@@ -481,7 +481,15 @@ button {
   box-shadow: none;
 }
 
+.bc-slot:not(.is-empty) {
+  justify-content: center;
+  text-align: center;
+}
+
 .bc-slot-name {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
