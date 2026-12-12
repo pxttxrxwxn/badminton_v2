@@ -2,7 +2,7 @@
 
 import { useStore } from "@/lib/store";
 import { useSend } from "@/components/SyncProvider";
-import { filled, isVeteran, locked, need, totalWait } from "@/lib/queue";
+import { filled, isVeteran, locked, need } from "@/lib/queue";
 import { fmtElapsed } from "@/lib/format";
 import { useNow } from "./useNow";
 import BadmintonCourt from "./BadmintonCourt";
@@ -43,13 +43,9 @@ export default function CourtCard({ idx }: { idx: number }) {
           <div className="pick-grid">
             {court.p.map((id) => {
               if (id === null) return null;
-              const p = byId.get(id);
               return (
                 <span key={id} className="btn tray-chip">
-                  <span aria-hidden="true">
-                    {nameOf(id)}{" "}
-                    {p && <span className="meta mono">{fmtElapsed(totalWait(p, nowMs))}</span>}
-                  </span>
+                  <span aria-hidden="true">{nameOf(id)}</span>
                   <button
                     className="tray-x"
                     aria-label={`เอาออก ${nameOf(id)}`}
