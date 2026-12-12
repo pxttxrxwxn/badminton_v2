@@ -22,28 +22,51 @@ export default function QueueList() {
         variant="bulkOnly"
         onAdd={(names) => dispatch({ t: "addPlayers", names, now: new Date().toISOString() })}
       />
-      <ul className="clean">
-        {waiting.map((p) => (
-          <li key={p.id} className="chip-row">
-            <button
-              className="btn btn-block grow"
-              aria-pressed={selected.has(p.id)}
+      <div className="chip-row">
+        {waiting.map((p) => {
+          const detail = `${fmtElapsed(totalWait(p, nowMs))} · ${p.games} เกม`;
+          const isPicked = selected.has(p.id);
+          return (
+            <span
+              key={p.id}
+              role="button"
+              tabIndex={0}
+              aria-label={`${p.name} ${detail}${p.pair !== null ? " คู่" : ""}`}
+              aria-pressed={isPicked}
               onClick={() => dispatch({ t: "toggleSelect", id: p.id })}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  dispatch({ t: "toggleSelect", id: p.id });
+                }
+              }}
+              className={`btn tray-chip${isPicked ? " is-picked" : ""}`}
             >
-              {p.name}
-              {p.pair !== null && <span className="tag">คู่</span>}
-            </button>
-            <span className="meta mono">
-              {fmtElapsed(totalWait(p, nowMs))} · {p.games} เกม
+              <span aria-hidden="true">{p.name}</span>
+              {p.pair !== null && (
+                <span className="tag" aria-hidden="true">
+                  คู่
+                </span>
+              )}
+              <span className="meta mono" aria-hidden="true">
+                {detail}
+              </span>
+              {p.pair !== null && (
+                <button
+                  className="tray-x"
+                  aria-label={`แยกคู่ ${p.name}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    dispatch({ t: "unlink", id: p.id });
+                  }}
+                >
+                  แยก
+                </button>
+              )}
             </span>
-            {p.pair !== null && (
-              <button className="btn btn-quiet" onClick={() => dispatch({ t: "unlink", id: p.id })}>
-                แยกคู่
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
+          );
+        })}
+      </div>
     </div>
   );
 }

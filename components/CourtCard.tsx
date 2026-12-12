@@ -40,27 +40,27 @@ export default function CourtCard({ idx }: { idx: number }) {
           onSwap={(from, to) => dispatch({ t: "swapCourt", idx, from, to })}
         />
         {k > 0 && (
-          <ul className="clean">
+          <div className="chip-row">
             {court.p.map((id) => {
               if (id === null) return null;
               const p = byId.get(id);
               return (
-                <li key={id} className="chip-row">
-                  <span className="grow">
+                <span key={id} className="btn tray-chip">
+                  <span aria-hidden="true">
                     {nameOf(id)}{" "}
                     {p && <span className="meta mono">{fmtElapsed(totalWait(p, nowMs))}</span>}
                   </span>
                   <button
-                    className="btn btn-quiet"
+                    className="tray-x"
                     aria-label={`เอาออก ${nameOf(id)}`}
                     onClick={() => dispatch({ t: "unassignSlot", idx, id, now: now() })}
                   >
                     เอาออก
                   </button>
-                </li>
+                </span>
               );
             })}
-          </ul>
+          </div>
         )}
         <div className="btn-row">
           <button
@@ -103,23 +103,23 @@ export default function CourtCard({ idx }: { idx: number }) {
             swappable
             onSwap={(from, to) => dispatch({ t: "swapCourt", idx, from, to })}
           />
-          <ul className="clean">
+          <div className="chip-row">
             {court.p.map((id) => {
               if (id === null) return null;
               return (
-                <li key={id} className="chip-row">
-                  <span className="grow">{nameOf(id)}</span>
+                <span key={id} className="btn tray-chip">
+                  <span aria-hidden="true">{nameOf(id)}</span>
                   <button
-                    className="btn btn-quiet"
+                    className="tray-x"
                     aria-label={`เอาออก ${nameOf(id)}`}
                     onClick={() => dispatch({ t: "unassignSlot", idx, id, now: now() })}
                   >
                     เอาออก
                   </button>
-                </li>
+                </span>
               );
             })}
-          </ul>
+          </div>
           <div className="btn-row">
             <button
               className="btn btn-primary"
@@ -173,16 +173,16 @@ export default function CourtCard({ idx }: { idx: number }) {
           ทีม B ชนะ
         </button>
       </div>
-      <ul className="clean">
+      <div className="chip-row">
         {court.p.map((id, i) => {
           if (id === null) return null;
           const p = byId.get(id);
           const isLocked = p ? locked(court, p) : false;
           const out = court.out.includes(id);
           return (
-            <li key={i} className="chip-row">
+            <span key={i} className="chip-row">
               <button
-                className="btn btn-block grow"
+                className={`btn tray-chip${out ? " is-picked" : ""}`}
                 disabled={isLocked}
                 aria-pressed={out}
                 onClick={() => dispatch({ t: "togOut", idx, id })}
@@ -190,10 +190,10 @@ export default function CourtCard({ idx }: { idx: number }) {
                 {nameOf(id)} {out ? "(ออก)" : "(อยู่ต่อ)"}
               </button>
               {isLocked && p && isVeteran(p) && <span className="tag">อยู่ครบ → ออกทันที</span>}
-            </li>
+            </span>
           );
         })}
-      </ul>
+      </div>
       <div className="btn-row">
         <button className="btn" onClick={() => dispatch({ t: "allOut", idx })}>
           เลือกออกทั้งหมด
