@@ -512,6 +512,42 @@ button {
   background: var(--accent-soft);
 }
 
+.court-fin .tray-chip.is-picked {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+.pick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pick-grid > * {
+  min-width: 0;
+}
+
+.pick-grid .btn {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pick-grid .btn.tray-chip {
+  justify-content: space-between;
+}
+
+.pick-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pick-cell .btn.tray-chip {
+  justify-content: center;
+}
+
 .tray-x {
   border: none;
   background: transparent;

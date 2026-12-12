@@ -40,7 +40,7 @@ export default function CourtCard({ idx }: { idx: number }) {
           onSwap={(from, to) => dispatch({ t: "swapCourt", idx, from, to })}
         />
         {k > 0 && (
-          <div className="chip-row">
+          <div className="pick-grid">
             {court.p.map((id) => {
               if (id === null) return null;
               const p = byId.get(id);
@@ -103,7 +103,7 @@ export default function CourtCard({ idx }: { idx: number }) {
             swappable
             onSwap={(from, to) => dispatch({ t: "swapCourt", idx, from, to })}
           />
-          <div className="chip-row">
+          <div className="pick-grid">
             {court.p.map((id) => {
               if (id === null) return null;
               return (
@@ -154,7 +154,7 @@ export default function CourtCard({ idx }: { idx: number }) {
   }
 
   return (
-    <div className="card stack" data-testid={`court-${idx}`}>
+    <div className="card stack court-fin" data-testid={`court-${idx}`}>
       <h3 className="court-head">
         สนาม {idx + 1} <span className="tag">จบเกมแล้ว</span>
       </h3>
@@ -173,14 +173,14 @@ export default function CourtCard({ idx }: { idx: number }) {
           ทีม B ชนะ
         </button>
       </div>
-      <div className="chip-row">
+      <div className="pick-grid">
         {court.p.map((id, i) => {
           if (id === null) return null;
           const p = byId.get(id);
           const isLocked = p ? locked(court, p) : false;
           const out = court.out.includes(id);
           return (
-            <span key={i} className="chip-row">
+            <span key={i} className="pick-cell">
               <button
                 className={`btn tray-chip${out ? " is-picked" : ""}`}
                 disabled={isLocked}
