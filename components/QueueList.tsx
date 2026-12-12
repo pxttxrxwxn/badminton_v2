@@ -15,6 +15,13 @@ export default function QueueList() {
     .filter((p) => p.st === "w")
     .sort((a, b) => Date.parse(a.since) - a.waited - (Date.parse(b.since) - b.waited));
   const selected = new Set([...state.A, ...state.B]);
+  const selIds = [...state.A, ...state.B];
+  const byId = new Map(state.players.map((p) => [p.id, p]));
+  const selPlayers = selIds.map((id) => byId.get(id));
+  const canLink =
+    selIds.length === 2 &&
+    selIds[0] !== selIds[1] &&
+    selPlayers.every((p) => p && p.st === "w" && p.pair === null);
   return (
     <div className="card stack">
       <h2 className="sec">คิวรอ ({waiting.length})</h2>
@@ -67,6 +74,20 @@ export default function QueueList() {
           );
         })}
       </div>
+      {canLink && (
+        <button
+          className="btn"
+          onClick={() => dispatch({ t: "linkPair", a: selIds[0], b: selIds[1] })}
+        >
+          ผูกคู่ประจำ
+        </button>
+      )}
+      {!canLink && selIds.length === 1 && (
+        <p className="meta">เลือกอีก 1 คนที่ยังไม่มีคู่เพื่อผูกคู่ประจำ</p>
+      )}
+      {!canLink && selIds.length === 2 && (
+        <p className="meta">เลือกเฉพาะ 2 คนที่ยังไม่มีคู่จึงผูกได้</p>
+      )}
     </div>
   );
 }

@@ -13,7 +13,6 @@ import NextUp from "@/components/NextUp";
 import QueueList from "@/components/QueueList";
 import RuleCard from "@/components/RuleCard";
 import ShareModal from "@/components/ShareModal";
-import TeamTray from "@/components/TeamTray";
 
 function PlayBody({ sessionId }: { sessionId: string | null }) {
   const { state } = useStore();
@@ -81,7 +80,6 @@ function PlayBody({ sessionId }: { sessionId: string | null }) {
           เพิ่มสนาม
         </button>
       )}
-      <TeamTray />
       <QueueList />
     </main>
   );
