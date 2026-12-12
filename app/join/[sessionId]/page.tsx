@@ -1,16 +1,22 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { hasEnv } from "@/lib/supabase";
 import { fetchSnapshot, isRoomClosedError } from "@/lib/sync";
+import { showJoinError, showRoomClosed } from "@/lib/alert";
 import type { RemoteSnap } from "@/lib/store";
+import { useStore } from "@/lib/store";
 import PlayScreen from "@/components/PlayScreen";
 
 export default function JoinPage({ params }: { params: Promise<{ sessionId: string }> }) {
   const { sessionId } = use(params);
+  const router = useRouter();
+  const { dispatch } = useStore();
   const [snap, setSnap] = useState<RemoteSnap | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [entered, setEntered] = useState(false);
+  const shownRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!hasEnv()) {
@@ -28,11 +34,30 @@ export default function JoinPage({ params }: { params: Promise<{ sessionId: stri
       });
   }, [sessionId]);
 
+  useEffect(() => {
+    if (!err || shownRef.current === err) return;
+    shownRef.current = err;
+    if (err === "ห้องนี้ปิดแล้ว เข้าไม่ได้")
+      void showRoomClosed(err).then(() => {
+        dispatch({ t: "resetAll" });
+        router.push("/setup");
+      });
+    else void showJoinError(err);
+  }, [err, dispatch, router]);
+
   if (entered) return <PlayScreen sessionId={sessionId} />;
+
   return (
     <main className="page">
       <h1 className="page-title">เข้าห้อง {sessionId}</h1>
-      {err && <p>{err}</p>}
+      {err && (
+        <div className="card stack" role="alert">
+          <p className="head-stats">{err}</p>
+          <button className="btn btn-primary" onClick={() => router.push("/setup")}>
+            กลับไปหน้า setup
+          </button>
+        </div>
+      )}
       {!err && !snap && <p className="meta">กำลังโหลดข้อมูลห้อง…</p>}
       {snap && (
         <div className="card stack">

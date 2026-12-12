@@ -19,6 +19,7 @@ import {
   rpcFinDone,
   subscribeSession,
 } from "@/lib/sync";
+import { showRoomClosed, showSyncError } from "@/lib/alert";
 import { useRouter } from "next/navigation";
 
 const Ctx = createContext<((a: Action) => void) | null>(null);
@@ -70,6 +71,17 @@ export function SyncProvider({
   const [toast, setToast] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [closed, setClosed] = useState(false);
+  const closedShownRef = useRef(false);
+
+  // ห้องปิด: popup อัตโนมัติครั้งเดียว กดแล้วล้างแล้วไป setup ทันที
+  useEffect(() => {
+    if (!closed || closedShownRef.current) return;
+    closedShownRef.current = true;
+    void showRoomClosed("ห้องนี้ปิดแล้ว เข้าไม่ได้").then(() => {
+      dispatch({ t: "resetAll" });
+      router.push("/setup");
+    });
+  }, [closed, dispatch, router]);
 
   // เปิดห้องครั้งแรก: มีข้อมูลแล้วดึง ไม่มีสร้างใหม่ แล้ว subscribe
   useEffect(() => {
@@ -88,6 +100,7 @@ export function SyncProvider({
           return;
         }
         setToast("เชื่อมต่อห้องไม่สำเร็จ");
+        void showSyncError("เชื่อมต่อห้องไม่สำเร็จ");
       }
       if (!alive) return;
       setReady(true);
@@ -166,6 +179,7 @@ export function SyncProvider({
             setToast("ออฟไลน์ เก็บไว้ส่งตอนต่อเน็ต");
           } else {
             setToast("ข้อมูลเปลี่ยนแล้ว ลองอีกครั้ง");
+            void showSyncError("ข้อมูลเปลี่ยนแล้ว ลองอีกครั้ง");
             try {
               const s = await fetchSnapshot(sessionId);
               if (s) dispatch({ t: "replaceRemote", snap: s });
@@ -183,16 +197,18 @@ export function SyncProvider({
   if (closed) {
     return (
       <main className="page">
-        <p role="alert">ห้องนี้ปิดแล้ว เข้าไม่ได้</p>
-        <button
-          className="btn btn-primary"
-          onClick={() => {
-            dispatch({ t: "resetAll" });
-            router.push("/setup");
-          }}
-        >
-          กลับไปหน้า setup
-        </button>
+        <div className="card stack" role="alert">
+          <p className="head-stats">ห้องนี้ปิดแล้ว เข้าไม่ได้</p>
+          <button
+            className="btn btn-primary"
+            onClick={() => {
+              dispatch({ t: "resetAll" });
+              router.push("/setup");
+            }}
+          >
+            กลับไปหน้า setup
+          </button>
+        </div>
       </main>
     );
   }

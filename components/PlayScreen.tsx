@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { hasEnv } from "@/lib/supabase";
 import { closeRoom, isRoomClosedError } from "@/lib/sync";
+import { confirmCloseRoom, showCloseFailed } from "@/lib/alert";
 import { MAX_COURTS } from "@/lib/types";
 import { SyncProvider, useSend } from "@/components/SyncProvider";
 import CourtCard from "@/components/CourtCard";
@@ -23,13 +24,13 @@ function PlayBody({ sessionId }: { sessionId: string | null }) {
   const waiting = state.players.filter((p) => p.st === "w").length;
 
   const reset = async () => {
-    if (!window.confirm("ปิดห้อง? ลิงก์แชร์จะเข้าไม่ได้อีก")) return;
+    if (!(await confirmCloseRoom())) return;
     if (sessionId && hasEnv()) {
       try {
         await closeRoom(sessionId);
       } catch (e) {
         if (!isRoomClosedError(e)) {
-          window.alert("ปิดห้องไม่สำเร็จ ลองอีกครั้ง");
+          await showCloseFailed();
           return;
         }
       }
